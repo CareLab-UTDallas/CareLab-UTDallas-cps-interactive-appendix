@@ -287,6 +287,9 @@ Applied to:
 - Institution radar charts
 - Ranking visualizations
 - Trend analyses
+- Similarity (correlation) analyses
+Not applied to: Benchmark calculations (Section 4), which include all
+programs in the comparison group regardless of sample size.
 
 3.2 Year Range Filtering
 -------------------------
@@ -308,28 +311,42 @@ during data collection period.
 4. BENCHMARK CALCULATIONS
 ================================================================================
 
-4.1 Global Average (All Programs)
-----------------------------------
+4.1 Benchmark Formula
+---------------------
 For each knowledge domain:
-1. Filter to institutions meeting minimum sample size (n ≥ 10)
-2. Calculate sample-weighted average across all programs:
-   
-   global_avg = Σ(nᵢ × pᵢ) / Σ(nᵢ)
+1. Compute each program's domain value for the selected year range
+   (Section 5).
+2. Calculate the unweighted mean of program domain values across all
+   programs in the comparison group:
 
-Where summation is over all institutions i in selected year range.
+   benchmark = Σ(pⱼ) / J
 
-4.2 APA-Accredited Average
----------------------------
-Same formula as global average, but restricted to APA-accredited programs only.
+Where pⱼ = domain value for program j and J = number of programs in the
+group. Each program contributes equally regardless of its number of
+examinees, and the n ≥ 10 threshold is not applied.
 
-4.3 PCSAS-Accredited Average
-----------------------------
-Same formula as global average, but restricted to PCSAS-accredited programs only.
+4.2 APA-Only Benchmark
+----------------------
+Programs with APA status "Accredited" that are NOT PCSAS-accredited.
+Programs that hold both APA and PCSAS accreditation are excluded.
+Programs with APA status "Accredited - Inactive" or "Accredited, on
+contingency" are excluded.
 
-Note: Benchmarks are recalculated dynamically based on:
-- Selected year range
-- Minimum sample size threshold
-- Available data after filtering
+4.3 PCSAS Benchmark
+-------------------
+Programs that are PCSAS-accredited, including programs that also hold
+APA accreditation.
+
+4.4 Ranking Filters (distinct from benchmarks)
+----------------------------------------------
+- "All programs": all programs with n ≥ 10
+- "PCSAS-Accredited": PCSAS-accredited programs with n ≥ 10
+- "APA-Accredited": programs with APA status "Accredited" or
+  "Accredited - Inactive" with n ≥ 10, INCLUDING programs that also
+  hold PCSAS accreditation
+
+Note: Benchmarks are recalculated dynamically based on the selected
+year range.
 
 
 5. MULTI-YEAR AGGREGATION
@@ -338,12 +355,16 @@ Note: Benchmarks are recalculated dynamically based on:
 When multiple years are selected, data are aggregated as follows:
 
 For each institution and domain:
-1. Collect all rows across selected years
+1. Collect all rows across selected years (after duplicate cohorts
+   within a year are combined as described in Section 2.1)
 2. Sum sample sizes: n_total = Σ(n_year)
-3. Calculate weighted average: avg = Σ(n_year × p_year) / n_total
+3. Calculate the unweighted mean of yearly values:
+   avg = Σ(p_year) / number of years with data
 
-This ensures institutions tested across multiple years are weighted 
-proportionally to their total number of examinees.
+Each year with data contributes equally to a program's multi-year value
+regardless of the number of examinees in that year. Sample-size
+weighting is applied only when combining duplicate cohorts within the
+same year (Section 2.1).
 
 
 6. SIMILARITY ANALYSIS (PEARSON CORRELATION)
@@ -371,6 +392,11 @@ Interpretation:
 Application:
 - Correlation analysis displayed only for institutions with n ≥ 10 exam takers
 - Correlation calculated across all 8 domains (missing domains treated as 0%)
+- In the current data file, no program is missing a domain when all
+  years are combined. One program-year lacks a Research Methods and
+  Statistics score (Indiana University-Bloomington, Clinical Ph.D.,
+  2017). Similarity values for that program should not be interpreted
+  when the selected year range includes only 2017.
 - Compares selected institution's pattern to PCSAS and APA-only benchmarks
 
 
@@ -515,7 +541,12 @@ Sample-weighted averaging ensures:
 - Accreditation status is current (2024), not historical
 - Data collection periods overlap between reports
 - Institution names may vary across reports (manual cleaning applied)
-- Self-selection bias: Programs voluntarily report data
+- Differential participation: ASPPB reports are compiled from examinee
+  records, so scores reflect only graduates who sat for the EPPP within
+  each reporting window, and the timing and composition of examinees
+  may differ across programs
+- Benchmarks are unweighted means of program values (Section 4), so
+  they differ from examinee-weighted means of the same data
 
 
 12. REPRODUCIBILITY
@@ -534,8 +565,8 @@ For questions or clarifications, refer to original ASPPB reports:
 
 
 ================================================================================
-Document Version: 1.0
-Last Updated: October 31, 2025
+Document Version: 1.1
+Last Updated: November 28, 2026
 ================================================================================
 `;function Rz(){const e=()=>{const t=new Blob([Zbe],{type:"text/plain;charset=utf-8"}),r=URL.createObjectURL(t),n=document.createElement("a");n.href=r,n.download="data-processing-methodology.txt",document.body.appendChild(n),n.click(),document.body.removeChild(n),URL.revokeObjectURL(r)};return P.jsxs("div",{className:"flex items-start gap-3 text-sm text-muted-foreground border-t pt-4 mt-4",children:[P.jsx("div",{className:"flex-1",children:P.jsx("p",{className:"mb-2",children:"For detailed information about data cleaning, aggregation formulas, filtering criteria, and statistical methods, download the technical documentation."})}),P.jsxs(ia,{variant:"outline",size:"sm",onClick:e,className:"shrink-0","data-testid":"button-download-technical-docs",children:[P.jsx(ls,{className:"h-4 w-4 mr-2"}),"Technical Documentation"]})]})}function Jbe(e,t){return`${e} (${t})`}function Xf(e){return Jbe(e.institutionName,e.programArea)}function exe(e){const t={};e.forEach(n=>{t[n.contentDomain]||(t[n.contentDomain]=[]),t[n.contentDomain].push(n.percentCorrect)});const r={};return Object.entries(t).forEach(([n,i])=>{r[n]=i.reduce((a,o)=>a+o,0)/i.length}),r}function Dz(e){const t=new Set;return e.forEach(r=>{r.institutionName&&r.programArea&&t.add(Xf(r))}),Array.from(t).sort()}function txe(e,t){return U2.map(r=>({domain:r,fullName:V2[r]||r,institutionValue:0,globalAverage:e[r]||0,apaOnlyAverage:t[r]||0}))}function rxe(e,t,r,n){const i=t.filter(a=>Xf(a)===e);return U2.map(a=>{const o=i.find(s=>s.contentDomain===a);return{domain:a,fullName:V2[a]||a,institutionValue:(o==null?void 0:o.percentCorrect)||0,globalAverage:r[a]||0,apaOnlyAverage:n[a]||0}})}function nxe(e,t){const r=t.filter(i=>Xf(i)===e);return r.length===0?0:r.reduce((i,a)=>i+a.percentCorrect,0)/r.length}function Lz(e,t){var n;const r=t.filter(i=>Xf(i)===e);return r.length===0?0:((n=r[0])==null?void 0:n.sampleSize)||0}function ixe(e){const r=Dz(e).map(s=>{const l=e.filter(y=>Xf(y)===s),u=nxe(s,e),c=Lz(s,e),f=l.length>0&&l[0].pcsasAccredited==="Yes",d=l.length>0&&(l[0].apaAccredited==="Accredited"||l[0].apaAccredited==="Accredited - Inactive"),p=l.length>0?l[0].programArea:"";return{institutionName:s,programArea:p,average:u,sampleSize:c,isPcsas:f,isApa:d,rank:0,rankAmongPcsas:null}}),n=r.length,i=r.filter(s=>s.sampleSize>=As),a=n-i.length;return i.sort((s,l)=>l.average-s.average),i.forEach((s,l)=>{s.rank=l+1}),i.filter(s=>s.isPcsas).forEach((s,l)=>{s.rankAmongPcsas=l+1}),{rankings:i,excludedCount:a}}function VE(e,t){if(e.length!==t.length||e.length===0)return 0;const r=e.length,n=e.reduce((u,c)=>u+c,0)/r,i=t.reduce((u,c)=>u+c,0)/r;let a=0,o=0,s=0;for(let u=0;u<r;u++){const c=e[u]-n,f=t[u]-i;a+=c*f,o+=c*c,s+=f*f}const l=Math.sqrt(o*s);return l===0?0:a/l}function axe(e){const t=e.map(o=>o.institutionValue),r=e.map(o=>o.globalAverage),n=e.map(o=>o.apaOnlyAverage),i=VE(t,r),a=VE(t,n);return{pcsasCorrelation:i,apaOnlyCorrelation:a,moreSimilarTo:i>a?"PCSAS":"APA-only"}}var Fz={exports:{}};/* @license
 Papa Parse
