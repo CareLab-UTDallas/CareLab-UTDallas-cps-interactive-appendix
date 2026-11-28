@@ -531,10 +531,13 @@ Minimum n=10 threshold balances:
 
 11.2 Weighting Rationale
 ------------------------
-Sample-weighted averaging ensures:
+Sample-weighted averaging is applied when combining duplicate cohorts
+within the same program-year (Section 2.1), which ensures:
 - Large cohorts have proportional influence
 - Small cohorts are not over-represented
-- Multi-year aggregates reflect true population distribution
+Multi-year program values (Section 5) and benchmarks (Section 4) are
+unweighted means, so each year with data and each program contributes
+equally.
 
 11.3 Limitations
 ----------------
